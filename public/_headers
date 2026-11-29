@@ -1,0 +1,15 @@
+# Sigurnosna zaglavlja za Cloudflare Pages / Netlify. GitHub Pages ih NE čita (tamo vrijedi samo meta CSP u HTML-u).
+# Ako koristiš Cloudflare ispred GitHub Pagesa, ista zaglavlja postavi kao "Transform Rules" (vidi notes/OBJAVA-KORAK-PO-KORAK.md).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://dqfukfvhatuiaziviloc.supabase.co https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/admin.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+/sw.js
+  Cache-Control: no-cache

@@ -2,6 +2,8 @@
 import { regionFromAddress } from './region.js';
 import { staticParts } from './parts.js';
 import { buildMapLinks } from './maps.js';
+import { track } from './track.js';
+import './feedback.js';
 import { setMapItems, initMap, mapResize } from './mapview.js';
 const API = (globalThis.NR_CONFIG?.api ?? '/api').replace(/\/$/, '');
 const $ = (id) => document.getElementById(id);
@@ -120,7 +122,7 @@ async function enablePush() {
     let sub = await currentSub();
     if (!sub) sub = await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapidPublicKey) });
     await syncSubscription(sub);
-    msg('Uključeno. Pošalji probnu obavijest da provjeriš.'); toast('Obavijesti su uključene');
+    msg('Uključeno. Pošalji probnu obavijest da provjeriš.'); toast('Obavijesti su uključene'); track('push_on');
   } catch (e) { msg(e.message || 'Nije uspjelo uključiti obavijesti.', true); }
   await refreshStatus();
 }
@@ -163,6 +165,7 @@ function waitForPush(ms) {
   });
 }
 async function runDiagnostics() {
+  track('diag_run');
   const out = $('diag'); out.hidden = false; out.replaceChildren();
   const row = (cls, text) => { const li = document.createElement('li'); li.className = cls; li.textContent = text; out.append(li); return li; };
   const note = (text) => row('note', text);
@@ -424,6 +427,7 @@ function addCity(r) {
   const dup = addresses.find((x) => x.kind === 'area' && x.region === r.region && x.city.toLowerCase() === r.city.toLowerCase());
   if (dup) { openIds.add(dup.id); renderAddresses(); return toast(`${r.city} je već dodan`); }
   const a = { id: uid(), kind: 'area', label: r.city, city: r.city, region: r.region, parts: [], strict: false, osm: r.osm };
+  track('city_added', r.city);
   addresses.push(a); justAdded = a.id; LS.set('nr.addresses', addresses);
   renderAddresses(); toast(`${r.city} je dodan`); syncSubscription().catch(() => {}); loadAnnouncements();
 }
@@ -502,6 +506,7 @@ function addAddress(ev) {
   if (a.street.length < 2 || a.city.length < 2) return showError('Upiši grad i ulicu.');
   if (!a.region) return showError('Za ovu adresu ne možemo odrediti područje. Upiši je ručno i odaberi županiju.');
   a.id = uid(); a.label = $('label').value.trim() || (addresses.length ? `Adresa ${addresses.length + 1}` : 'Dom');
+  track('city_added', r.city);
   addresses.push(a); justAdded = a.id; LS.set('nr.addresses', addresses);
   $('q').value = ''; $('label').value = ''; picked = null; $('sugg').hidden = true;
   renderAddresses(); toast('Adresa spremljena'); syncSubscription().catch(() => {}); loadAnnouncements();
@@ -525,7 +530,7 @@ function renderAnnouncements(items, offline) {
     const a = r.ann, [name, color] = TYPE[a.type] ?? ['Radovi', 'var(--muted)'];
     const li = document.createElement('li'); li.style.setProperty('--c', color); li.className = 'clickable'; li.dataset.id = a.id;
     let firstUrl = null;
-    li.addEventListener('click', (ev) => { if (!ev.target.closest('a,button') && firstUrl) window.open(firstUrl, '_blank', 'noopener,noreferrer'); });
+    li.addEventListener('click', (ev) => { if (!ev.target.closest('a,button') && firstUrl) { track('notice_click'); window.open(firstUrl, '_blank', 'noopener,noreferrer'); } });
     const head = document.createElement('div'); head.className = 'head';
     const type = document.createElement('span'); type.className = 'type'; type.textContent = name;
     const from = document.createElement('span'); from.className = 'from'; from.textContent = a.source; head.append(type, from);
@@ -580,7 +585,7 @@ function setupInstall() {
   if (isIOS()) { card.hidden = false; $('ios-steps').hidden = false; $('install-text').textContent = 'Na iPhoneu se aplikacija instalira ručno, a obavijesti rade tek nakon toga.'; }
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; card.hidden = false; $('install-btn').hidden = false; });
   $('install-btn').addEventListener('click', async () => { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $('install-btn').hidden = true; });
-  addEventListener('appinstalled', () => { card.hidden = true; });
+  addEventListener('appinstalled', () => { card.hidden = true; track('install'); });
 }
 
 async function wipe() {
@@ -599,6 +604,7 @@ let currentTab = 'main';
 function showTab(name) {
   currentTab = name;
   for (const [id, tab] of [['main', 'tab-main'], ['map', 'tab-map']]) { $(`view-${id}`).hidden = id !== name; $(tab).setAttribute('aria-selected', String(id === name)); }
+  track(name === 'map' ? 'tab_map' : 'tab_main');
   if (name === 'map') { fillMapCities(); initMap(); mapResize(); }
   try { history.replaceState(null, '', location.pathname + location.search + (name === 'map' ? '#karta' : '')); } catch { /* */ }
 }
@@ -618,6 +624,7 @@ function fillMapCities() {
 async function mapSearch() {
   const [city, region] = $('map-city').value.split('|');
   if (!city) return;
+  track('map_search', city);
   const btn = $('map-search'); btn.disabled = true;
   $('map-note').textContent = `Tražim radove: ${city}…`;
   try {

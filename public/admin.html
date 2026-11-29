@@ -12,7 +12,7 @@
   <script src="config.js"></script>
 </head>
 <body class="admin">
-  <header class="legal-top"><div class="wrap adm-bar"><strong class="adm-title">Najava radova: admin</strong><button id="logout" class="link" type="button" hidden>Odjava</button></div></header>
+  <header class="legal-top"><div class="wrap adm-bar"><strong class="adm-title">Najava radova: admin</strong><button id="logout" class="link" type="button" hidden>Odjava</button><button id="logout-all" class="link" type="button" hidden>Odjavi sve uređaje</button></div></header>
   <main class="wrap adm">
     <section id="login" class="board b-power" hidden>
       <h3 class="tab" id="login-title">Prijava</h3>
@@ -33,6 +33,18 @@
 
       <section class="board b-water"><h3 class="tab">Zadnjih 14 dana</h3>
         <div class="tablewrap"><table id="daily"><thead><tr><th>Datum</th><th>Posjetitelji</th><th>Otvaranja</th><th>Poslano</th><th>Neuspjelo</th><th>Novi uređaji</th><th>Odjave</th></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <section class="board b-power" id="fb-board"><h3 class="tab">Prigovori korisnika <span id="fb-count" class="muted"></span></h3>
+        <div class="row"><button class="btn" type="button" id="fb-filter-new">Nove</button><button class="btn" type="button" id="fb-filter-all">Sve</button><button class="btn orange" type="button" id="fb-copy">Kopiraj za Claudea</button></div>
+        <p id="fb-note" class="small muted" role="status"></p>
+        <ul id="fb-list" class="fb-list"></ul>
+      </section>
+      <section class="board b-water"><h3 class="tab">Što ljudi gledaju (14 dana)</h3>
+        <ul class="bars" id="ev-names"></ul>
+        <h4 class="gh">Najtraženiji gradovi na karti</h4><ul class="bars" id="ev-map"></ul>
+        <h4 class="gh">Najčešće dodani gradovi</h4><ul class="bars" id="ev-city"></ul>
+        <p class="small muted">Brojimo samo događaje, bez ikakve veze s osobom. Preglednici s uključenim "Do Not Track" ne ulaze u brojke.</p>
       </section>
 
       <section class="board b-gas"><h3 class="tab">Gradovi</h3><ul class="bars" id="cities"></ul><h4 class="gh">Dijelovi grada</h4><ul class="bars" id="parts"></ul></section>

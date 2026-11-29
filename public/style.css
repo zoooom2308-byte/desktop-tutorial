@@ -286,3 +286,22 @@ body.admin{background:#e9e4d8}
 #map-controls select{width:100%;margin-top:4px}
 .ann-list > li.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%,40%{outline:5px solid var(--hivis);outline-offset:3px}100%{outline:5px solid transparent;outline-offset:3px}}
+
+/* oblačić za prigovore */
+.fb-btn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:15;display:inline-flex;align-items:center;gap:8px;padding:11px 16px 9px;border:3px solid var(--ink);border-radius:999px;background:var(--hivis);color:var(--ink);font:800 1.05rem/1 var(--display);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.fb-btn svg{width:22px;height:22px;flex:none}
+.fb-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media(max-width:520px){.fb-btn span{display:none}.fb-btn{padding:12px}.fb-btn svg{width:26px;height:26px}}
+.fb-panel{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:16;width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 110px);overflow:auto;background:var(--paper);border:3px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink);padding:12px 14px 14px}
+.fb-panel[hidden]{display:none}
+.fb-panel header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fb-panel h3{margin:0;font:800 1.3rem var(--display)}
+.fb-panel label{margin-top:8px}
+.fb-panel textarea{width:100%;margin-top:4px;padding:10px;font:500 1rem var(--body);border:2.5px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);resize:vertical}
+.fb-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.okmsg{color:var(--ok);font-weight:700}
+
+.fb-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.fb-item{border:2.5px solid var(--ink);border-radius:8px;background:#fff;padding:10px 12px}
+.fb-item.done{opacity:.6}
+.fb-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
