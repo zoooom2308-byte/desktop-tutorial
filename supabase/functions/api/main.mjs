@@ -37,18 +37,28 @@ function makeCors(origin, allowed) {
   return (res) => { const h = new Headers(res.headers); for (const [k, v] of Object.entries(base)) h.set(k, v); return new Response(res.body, { status: res.status, headers: h }); };
 }
 
+// Usporedba tajne bez curenja vremena (konstantno trajanje za jednake duljine).
+function sameSecret(a, b) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < y.length; i++) d |= (x[i] ?? 0) ^ y[i];
+  return d === 0;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   const withCors = makeCors(origin, await allowedOrigins(await openStore()));
   const text = (s, status) => withCors(new Response(JSON.stringify({ error: s }), { status, headers: { 'content-type': 'application/json' } }));
   if (req.method === 'OPTIONS') return withCors(new Response(null, { status: 204 }));
   const path = new URL(req.url).pathname.replace(/^\/(?:functions\/v1\/)?api/, '') || '/';
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('cf-connecting-ip') || 'unknown';
+  // IP za ograničenja: cf-connecting-ip postavlja rub mreže (klijent ga ne može lažirati); lijevi dio x-forwarded-for klijent može upisati sam, pa se koristi samo zadnji (dodao ga je posrednik).
+  const xff = (req.headers.get('x-forwarded-for') ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const ip = req.headers.get('cf-connecting-ip')?.trim() || xff[xff.length - 1] || 'unknown';
   try {
     if (path === '/tick') {
       const store = await openStore();
       const secret = (await store.getJSON('config/cron'))?.s;
-      if (!secret || req.headers.get('x-cron-secret') !== secret) return text('Zabranjeno', 401);
+      if (!secret || !sameSecret(req.headers.get('x-cron-secret') ?? '', secret)) return text('Zabranjeno', 401);
       const t0 = Date.now();
       const sync = await syncSources(store, { maxRequests: 40, maxMs: 50000 });
       const notify = await runNotifications(store);
