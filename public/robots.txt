@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /desktop-tutorial/admin.html
+
+Sitemap: https://zoooom2308-byte.github.io/desktop-tutorial/sitemap.xml
