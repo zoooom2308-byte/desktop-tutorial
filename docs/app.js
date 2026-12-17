@@ -302,8 +302,15 @@ const cleanPart = (n) => String(n).replace(/^(Gradska četvrt|Mjesni odbor|Četv
 async function overpassParts(osm) {
   if (osm?.type !== 'relation') return [];
   const q = `[out:json][timeout:20];area(id:${3600000000 + Number(osm.id)})->.a;(nwr[place~"^(suburb|quarter|neighbourhood|village|hamlet)$"][name](area.a);rel[boundary=administrative][admin_level~"^(9|10)$"][name](area.a););out tags 600;`;
-  const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(25000) });
-  if (!res.ok) throw new Error(String(res.status));
+  // overpass-api.de zna biti preopterećen (tada odgovor nema CORS zaglavlja), pa probamo i zrcalo
+  let res;
+  for (const host of ['https://overpass-api.de', 'https://overpass.private.coffee']) {
+    try {
+      res = await fetch(host + '/api/interpreter', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(15000) });
+      if (res.ok) break;
+    } catch { res = undefined; }
+  }
+  if (!res?.ok) throw new Error('overpass');
   const names = (await res.json()).elements.map((e) => cleanPart(e.tags?.['name:hr'] || e.tags?.name || '')).filter((n) => n.length > 1 && n.length <= 50);
   return [...new Set(names)];
 }
